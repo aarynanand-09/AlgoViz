@@ -4,6 +4,8 @@ Explore breadth-first search, depth-first search, Dijkstra’s shortest paths an
 
 ## Try the route lesson
 
+[**Open the five-minute graph lab**](examples/route-lab.md) — predict, reveal and check the answers directly on GitHub. No setup required.
+
 [Read the worked notebook](examples/routes.ipynb) · [Run in Google Colab](https://colab.research.google.com/github/aarynanand-09/AlgoViz/blob/master/examples/routes.ipynb)
 
 Compare the fewest rides with the fastest trip, change the edge weights, then reverse the journey. The notebook includes example output.
