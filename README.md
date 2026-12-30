@@ -1,105 +1,55 @@
-# AlgoViz - Algorithm Visualization Tool
-# This README provides setup and usage instructions for the AlgoViz visualization tool.
-# Sections: Features, Getting Started, Usage, Contributing, License
-# ---------------------------------------------
-# Features
-- **Graph Algorithms**: Visualize common graph traversal and pathfinding algorithms
-  - Depth-First Search (DFS)
-  - Breadth-First Search (BFS)
-  - Dijkstra's Algorithm
-- **Sorting Algorithms**: Watch sorting algorithms in action
-  - QuickSort
-- **Interactive UI**:
-  - Step-by-step visualization with explanations
-  - Play, pause, forward, and backward controls
-  - Dark/Light mode toggle
-  - Adjustable animation speed
-  - Detailed explanations of each step
-  - Fullscreen mode for better viewing
-# ---------------------------------------------
-# Getting Started
-## Prerequisites
-- Python 3.7 or higher
-- pip (Python package installer)
-## Installation
-1. Clone the repository or download the source code
-2. Navigate to the project directory
-3. Install the required dependencies:
-```bash
-pip install -r requirements.txt
+# AlgoViz
+
+Explore breadth-first search, depth-first search, Dijkstra’s shortest paths and QuickSort with Streamlit and D3. The graph functions also run independently of the UI, so you can reuse their traces in a notebook or classroom exercise.
+
+## Run locally
+
+From the repository root, with Python 3.11 or 3.12 and a virtual environment active, run
+
+```sh
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
 ```
-## Running the Application
-Run the Streamlit application:
-```bash
-streamlit run algoviz/app.py
+
+Choose a graph or sorting algorithm. Step forward to inspect one decision at a time, or use playback to follow the full trace.
+
+## Try a directed graph without installing dependencies
+
+Why can a path with two edges cost less than a direct edge? Run this in Python from the project root.
+
+```python
+from algorithms.graph_algorithms import bfs, dijkstra
+
+graph = {
+    "directed": True,
+    "nodes": [{"id": i} for i in range(3)],
+    "links": [
+        {"source": 0, "target": 2, "weight": 9},
+        {"source": 0, "target": 1, "weight": 2},
+        {"source": 1, "target": 2, "weight": 3},
+    ],
+}
+print([s["node"] for s in bfs(graph, 0) if s["type"] == "visit"])
+print([s["distance"] for s in dijkstra(graph, 0)
+       if s["type"] == "distance" and s["node"] == 2])
 ```
-The application will start and open in your default web browser.
-# ---------------------------------------------
-# Using the Application
-## General Controls
-- **Algorithm Selection**: Choose the type of algorithm and specific algorithm to visualize
-- **Visualization Controls**:
-  - Play/Pause: Start or pause the animation
-  - Step Forward: Move one step forward in the algorithm
-  - Step Backward: Move one step backward
-  - Reset: Reset the visualization to the beginning
-  - Speed Control: Adjust animation speed (Slow, Medium, Fast)
-  - Fullscreen: Toggle fullscreen mode for better viewing
-## Graph Algorithms
-1. **Setup**:
-   - Choose graph creation mode (Automatic or Manual)
-   - For automatic mode, adjust nodes and edge density
-   - For manual mode, use the graph editor tools
-2. **Graph Editor Tools**:
-   - Select: Select elements in the graph
-   - Add Node: Click in empty space to add a new node
-   - Add Edge: Select source node, then target node, and enter weight
-   - Delete: Remove nodes or edges by clicking on them
-   - Reset Graph: Clear the entire graph
-3. **Start Node Selection**:
-   - For algorithms like Dijkstra's, select the starting node
-4. **Visualization**:
-   - The upper right panel shows current steps
-   - The lower right panel provides explanations
-   - Different colors indicate:
-     - Orange: Currently visited nodes
-     - Blue: Current node being processed
-     - Green: Completed paths
-     - Red: Backtracking
-## Sorting Algorithms
-1. **Setup**:
-   - Choose array size and generation method
-2. **Visualization**:
-   - Each step in the sorting process is visualized
-   - Colors indicate:
-     - Orange: Pivot element (for QuickSort)
-     - Yellow: Elements being compared
-     - Purple: Elements being swapped
-     - Green: Sorted elements
-# ---------------------------------------------
-# Features in Detail
-## Explanation Panels
-- **Current Step**: Shows what's happening in the current step
-- **Explanation**: Provides reasoning and details about the current operation
-## Graph Creation
-- **Automatic**: Creates a random graph with specified parameters
-- **Manual**: Build your own graph with nodes and weighted edges
-## Visualization Navigation
-- Use the control panel to navigate through algorithm steps
-- Zoom controls allow zooming in/out and resetting the view
-## Performance Settings
-- Adjust animation speed to see algorithms at different paces
-- Fullscreen mode for better visibility
-# ---------------------------------------------
-# Contributing
-Contributions are welcome! Feel free to submit pull requests or open issues to improve the application.
-# ---------------------------------------------
-# Copyright and Usage Restrictions
-Copyright © Aaryn Anand 2025
 
-All rights reserved. This code and software are proprietary and confidential.
-No part of this codebase may be reproduced, distributed, or transmitted in any form 
-or by any means without the prior written permission of the copyright owner.
+BFS visits nodes in the order 0, 2, 1. Dijkstra first finds a cost of 9 to node 2 and then improves it to 5 via node 1. Try starting at node 2. It has no outgoing edges. Set directed to False and compare the reachable nodes.
 
-Unauthorized copying, modification, distribution, or use of this code is strictly prohibited.
+Use unique integer node IDs. Omitted weights default to 1. Dijkstra requires nonnegative weights. Graphs default to undirected. DFS backtracking describes a return to the parent search frame, even when there is no reverse edge.
 
+## Tests and contributions
+
+Run the Python tests from the repository root. The renderer unit tests use Node.js 18 or newer and a D3 selection double.
+
+```sh
+python -m unittest discover -s tests -v
+node --check static/js/visualizations/graph.js
+node tests/renderer.cjs
+```
+
+For a bug report, include the smallest input that reproduces it, the starting node or pivot strategy, and the expected and observed steps. For fixes, add a regression test and describe any visual changes. Useful extensions include keyboard navigation and accessible text descriptions of graph state.
+
+## License
+
+[MIT](LICENSE)

@@ -684,7 +684,7 @@ function createGraphVisualization(data, steps, algorithm, container) {
             
             if (data.directed) {
                 
-                link.filter(d => d.source.id === step.from && d.target.id === step.to)
+                link.filter(d => d.source.id === step.to && d.target.id === step.from)
                     .transition()
                     .duration(duration)
                     .attr("stroke", colors.edgeHighlight)
@@ -708,7 +708,7 @@ function createGraphVisualization(data, steps, algorithm, container) {
         if (step.type === "distance") {
             
             if (distanceLabels) {
-                distanceLabels.selectAll("text").text(step.distance === Infinity ? "∞" : step.distance);
+                distanceLabels.filter(d => d.id === step.node).select("text").text(step.distance === Infinity ? "∞" : step.distance);
             }
         } else if (step.type === "visit") {
             
@@ -719,7 +719,8 @@ function createGraphVisualization(data, steps, algorithm, container) {
         } else if (step.type === "relax") {
             
             link.filter(d => 
-                    (d.source.id === step.from && d.target.id === step.to))
+                    (d.source.id === step.from && d.target.id === step.to) ||
+                    (!data.directed && d.source.id === step.to && d.target.id === step.from))
                 .transition()
                 .duration(duration)
                 .attr("stroke", colors.edgeHighlight)
@@ -727,7 +728,7 @@ function createGraphVisualization(data, steps, algorithm, container) {
             
             
             if (step.success && distanceLabels) {
-                distanceLabels.selectAll("text").text(step.newDistance === Infinity ? "∞" : step.newDistance);
+                distanceLabels.filter(d => d.id === step.to).select("text").text(step.newDistance === Infinity ? "∞" : step.newDistance);
             }
         } else if (step.type === "complete") {
             
@@ -740,7 +741,7 @@ function createGraphVisualization(data, steps, algorithm, container) {
             link.filter(d => 
                     step.edges.some(edge => 
                         (d.source.id === edge[0] && d.target.id === edge[1]) ||
-                        (d.source.id === edge[1] && d.target.id === edge[0])
+                        (!data.directed && d.source.id === edge[1] && d.target.id === edge[0])
                     ))
                     .transition()
                     .duration(duration)
