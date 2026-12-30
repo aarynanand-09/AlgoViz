@@ -10,6 +10,20 @@ Explore breadth-first search, depth-first search, Dijkstra’s shortest paths an
 
 Compare the fewest rides with the fastest trip, change the edge weights, then reverse the journey. The notebook includes example output.
 
+## Share an offline lesson
+
+[Download the four-stop example](https://github.com/aarynanand-09/AlgoViz/raw/refs/heads/master/examples/routes.html) and open the saved HTML file in a browser. Switch between BFS, DFS and Dijkstra, step with the arrow keys or expand the full text trace. No network, account or installation is required to play the file.
+
+To build your own lesson, edit [routes.json](examples/routes.json) and run this from the repository root with Python 3.10+:
+
+```sh
+python -m algorithms.lesson examples/routes.json my-lesson.html --start 0
+```
+
+The exporter expects unique integer IDs, integer edge endpoints and finite nonnegative weights. Choose an unused output filename. With the trace library installed, use `python -m algoviz_traces.lesson` instead. The exported file contains the graph traces, so only include data you want to share.
+
+If you find the lab useful, star the repository to bookmark it. If you adapt it, a link to a public example in [Issues](https://github.com/aarynanand-09/AlgoViz/issues) helps other instructors find it. Please omit student information.
+
 ## Install just the trace library
 
 For Python 3.10+ with Git installed, use the repository URL. The library has no runtime dependencies.
@@ -69,6 +83,7 @@ Run the Python tests from the repository root. The renderer unit tests use Node.
 python -m unittest discover -s tests -v
 node --check static/js/visualizations/graph.js
 node tests/renderer.cjs
+node tests/lesson.cjs
 ```
 
 For a bug report, include the smallest input that reproduces it, the starting node or pivot strategy, and the expected and observed steps. For fixes, add a regression test and describe any visual changes. Useful extensions include keyboard navigation and accessible text descriptions of graph state.

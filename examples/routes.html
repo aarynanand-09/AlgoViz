@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which route wins? · AlgoViz</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#123731;font:17px/1.55 system-ui}
+main{max-width:820px;margin:auto;padding:5vw 5%}h1{font:normal clamp(34px,6vw,54px)/1.1 Georgia;margin:16px 0}
+small{font:bold 13px monospace;letter-spacing:1px}ul,nav{display:flex;gap:9px;flex-wrap:wrap;padding:0}
+li{display:flex;gap:14px;background:#fff;border:1px solid #c7d4cf;padding:7px 12px;border-radius:7px}
+b{color:#9a451a}article{background:#123731;color:white;padding:24px;border-radius:14px;margin:20px 0}
+h2{font-size:22px;margin:12px 0}article small{color:#a8e7c4}output{display:block;color:#c2eed1}
+button,select{border:1px solid #718881;color:inherit;background:white;font:inherit;padding:9px 14px;border-radius:8px}
+button{cursor:pointer}button:disabled{opacity:.5}button:focus-visible,select:focus-visible{outline:3px solid #b54e00}
+#next{background:#16624d;color:white}progress{width:100%;accent-color:#66bd94}
+summary{cursor:pointer}details{margin-top:20px}ol li{display:list-item;margin:5px}
+@media print{details>ol{display:block}nav,article{display:none}}
+</style>
+<main><small>ALGOVIZ / GRAPH LAB</small><h1>Which route wins?</h1>
+<p>Start at <strong>0</strong>. Nodes: 0, 1, 2, 3. Each arrow shows an allowed direction. The number beside it is the cost.</p>
+<ul><li>0 → 3 <b>9</b></li><li>0 → 1 <b>2</b></li><li>1 → 3 <b>3</b></li><li>0 → 2 <b>1</b></li><li>2 → 3 <b>6</b></li></ul>
+<p>Predict the visit order. Does the first route you discover always cost the least?</p>
+<label>Algorithm <select id="method"><option>BFS</option><option>DFS</option><option selected>Dijkstra</option></select></label>
+<article aria-live="polite" aria-atomic="true"><small id="counter"></small><progress aria-label="Lesson progress"></progress>
+<h2></h2><p id="why"></p><output id="state"></output></article>
+<nav aria-label="Trace"><button id="prev">← Back</button><button id="next">Next →</button><button id="reset">Restart</button></nav>
+<p>Use the left and right arrow keys to step through the trace.</p>
+<details><summary>Read the complete trace</summary><ol></ol></details>
+</main>
+<script>
+const traces = {"BFS": [{"type": "visit", "node": 0, "action": "Starting BFS from node 0", "reason": "BFS begins by visiting the start node and adding it to the queue."}, {"type": "explore", "from": 0, "to": 3, "action": "Exploring edge from 0 to 3", "reason": "BFS explores all edges from the current node to unvisited neighbors."}, {"type": "visit", "node": 3, "action": "Visiting node 3", "reason": "BFS visits this node as it's an unvisited neighbor at the current level."}, {"type": "explore", "from": 0, "to": 1, "action": "Exploring edge from 0 to 1", "reason": "BFS explores all edges from the current node to unvisited neighbors."}, {"type": "visit", "node": 1, "action": "Visiting node 1", "reason": "BFS visits this node as it's an unvisited neighbor at the current level."}, {"type": "explore", "from": 0, "to": 2, "action": "Exploring edge from 0 to 2", "reason": "BFS explores all edges from the current node to unvisited neighbors."}, {"type": "visit", "node": 2, "action": "Visiting node 2", "reason": "BFS visits this node as it's an unvisited neighbor at the current level."}, {"type": "complete", "node": 0, "action": "Completed exploration of node 0", "reason": "All neighbors of this node have been discovered and added to the queue."}, {"type": "complete", "node": 3, "action": "Completed exploration of node 3", "reason": "All neighbors of this node have been discovered and added to the queue."}, {"type": "complete", "node": 1, "action": "Completed exploration of node 1", "reason": "All neighbors of this node have been discovered and added to the queue."}, {"type": "complete", "node": 2, "action": "Completed exploration of node 2", "reason": "All neighbors of this node have been discovered and added to the queue."}], "DFS": [{"type": "visit", "node": 0, "action": "Visiting node 0", "reason": "DFS begins at the selected node."}, {"type": "explore", "from": 0, "to": 3, "action": "Exploring edge from 0 to 3", "reason": "DFS follows an edge to an unvisited neighbor."}, {"type": "visit", "node": 3, "action": "Visiting node 3", "reason": "Explore this branch before returning to its parent."}, {"type": "complete", "node": 3, "action": "Completed exploration of node 3", "reason": "All neighbors have been visited."}, {"type": "backtrack", "from": 3, "to": 0, "action": "Backtracking from 3 to 0", "reason": "Resume the parent search at its next neighbor."}, {"type": "explore", "from": 0, "to": 1, "action": "Exploring edge from 0 to 1", "reason": "DFS follows an edge to an unvisited neighbor."}, {"type": "visit", "node": 1, "action": "Visiting node 1", "reason": "Explore this branch before returning to its parent."}, {"type": "complete", "node": 1, "action": "Completed exploration of node 1", "reason": "All neighbors have been visited."}, {"type": "backtrack", "from": 1, "to": 0, "action": "Backtracking from 1 to 0", "reason": "Resume the parent search at its next neighbor."}, {"type": "explore", "from": 0, "to": 2, "action": "Exploring edge from 0 to 2", "reason": "DFS follows an edge to an unvisited neighbor."}, {"type": "visit", "node": 2, "action": "Visiting node 2", "reason": "Explore this branch before returning to its parent."}, {"type": "complete", "node": 2, "action": "Completed exploration of node 2", "reason": "All neighbors have been visited."}, {"type": "backtrack", "from": 2, "to": 0, "action": "Backtracking from 2 to 0", "reason": "Resume the parent search at its next neighbor."}, {"type": "complete", "node": 0, "action": "Completed exploration of node 0", "reason": "All neighbors have been visited."}], "Dijkstra": [{"type": "distance", "node": 0, "distance": 0, "action": "Setting initial distance of start node 0 to 0", "reason": "Dijkstra's algorithm initializes the distance to the start node as 0."}, {"type": "visit", "node": 0, "action": "Visiting node 0 with distance 0", "reason": "Dijkstra's algorithm selects the unvisited node with the smallest known distance."}, {"type": "relax", "from": 0, "to": 3, "success": true, "newDistance": 9, "action": "Trying to relax edge from 0 to 3 (weight: 9)", "reason": "Checking if path through 0 provides a shorter distance to 3."}, {"type": "distance", "node": 3, "distance": 9, "action": "Updated distance to node 3 to 9", "reason": "Found shorter path to 3 through node 0."}, {"type": "relax", "from": 0, "to": 1, "success": true, "newDistance": 2, "action": "Trying to relax edge from 0 to 1 (weight: 2)", "reason": "Checking if path through 0 provides a shorter distance to 1."}, {"type": "distance", "node": 1, "distance": 2, "action": "Updated distance to node 1 to 2", "reason": "Found shorter path to 1 through node 0."}, {"type": "relax", "from": 0, "to": 2, "success": true, "newDistance": 1, "action": "Trying to relax edge from 0 to 2 (weight: 1)", "reason": "Checking if path through 0 provides a shorter distance to 2."}, {"type": "distance", "node": 2, "distance": 1, "action": "Updated distance to node 2 to 1", "reason": "Found shorter path to 2 through node 0."}, {"type": "complete", "node": 0, "action": "Completed processing of node 0", "reason": "All edges from this node have been considered for relaxation."}, {"type": "visit", "node": 2, "action": "Visiting node 2 with distance 1", "reason": "Dijkstra's algorithm selects the unvisited node with the smallest known distance."}, {"type": "relax", "from": 2, "to": 3, "success": true, "newDistance": 7, "action": "Trying to relax edge from 2 to 3 (weight: 6)", "reason": "Checking if path through 2 provides a shorter distance to 3."}, {"type": "distance", "node": 3, "distance": 7, "action": "Updated distance to node 3 to 7", "reason": "Found shorter path to 3 through node 2."}, {"type": "complete", "node": 2, "action": "Completed processing of node 2", "reason": "All edges from this node have been considered for relaxation."}, {"type": "visit", "node": 1, "action": "Visiting node 1 with distance 2", "reason": "Dijkstra's algorithm selects the unvisited node with the smallest known distance."}, {"type": "relax", "from": 1, "to": 3, "success": true, "newDistance": 5, "action": "Trying to relax edge from 1 to 3 (weight: 3)", "reason": "Checking if path through 1 provides a shorter distance to 3."}, {"type": "distance", "node": 3, "distance": 5, "action": "Updated distance to node 3 to 5", "reason": "Found shorter path to 3 through node 1."}, {"type": "complete", "node": 1, "action": "Completed processing of node 1", "reason": "All edges from this node have been considered for relaxation."}, {"type": "visit", "node": 3, "action": "Visiting node 3 with distance 5", "reason": "Dijkstra's algorithm selects the unvisited node with the smallest known distance."}, {"type": "complete", "node": 3, "action": "Completed processing of node 3", "reason": "All edges from this node have been considered for relaxation."}, {"type": "path", "edges": [[0, 1], [0, 2], [1, 3]], "action": "Final shortest paths from node 0", "reason": "The algorithm has found the shortest path from the start node to all reachable nodes."}]};
+const el = s => document.querySelector(s);
+let index = 0, steps;
+function show(i) {
+  index = Math.max(0, Math.min(i, steps.length-1));
+  const step = steps[index], seen = [], costs = new Map();
+  for (const s of steps.slice(0,index+1)) {
+    if (s.type === 'visit') seen.push(s.node);
+    if (s.type === 'distance') costs.set(s.node,s.distance);
+    if (s.type === 'relax' && s.success) costs.set(s.to,s.newDistance);
+  }
+  el('#counter').textContent = 'STEP '+(index+1)+' / '+steps.length;
+  el('progress').max = steps.length;
+  el('progress').value = index+1;
+  el('h2').textContent = step.action;
+  el('#why').textContent = step.reason;
+  el('#state').textContent = 'Visited: '+(seen.join(' → ') || 'none')+
+    (costs.size ? '  •  Best costs: '+[...costs].map(([n,d])=>n+' = '+d).join(', ') : '');
+  el('#prev').disabled = index===0;
+  el('#next').disabled = index===steps.length-1;
+}
+function start() {
+  steps = traces[el('#method').value];
+  el('ol').replaceChildren(...steps.map(s=>{
+    const row=document.createElement('li');
+    row.textContent=s.action+'. '+s.reason;
+    return row;
+  }));
+  show(0);
+}
+el('#method').onchange=start;
+el('#reset').onclick=()=>show(0);
+el('#prev').onclick=()=>show(index-1);
+el('#next').onclick=()=>show(index+1);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowRight')show(index+1);
+  if(e.key==='ArrowLeft')show(index-1);
+});
+start();
+</script></html>
