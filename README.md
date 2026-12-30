@@ -2,7 +2,28 @@
 
 Explore breadth-first search, depth-first search, Dijkstra’s shortest paths and QuickSort with Streamlit and D3. The graph functions also run independently of the UI, so you can reuse their traces in a notebook or classroom exercise.
 
-## Run locally
+## Try the route lesson
+
+[Read the worked notebook](examples/routes.ipynb) · [Run in Google Colab](https://colab.research.google.com/github/aarynanand-09/AlgoViz/blob/master/examples/routes.ipynb)
+
+Compare the fewest rides with the fastest trip, change the edge weights, then reverse the journey. The notebook includes example output.
+
+## Install just the trace library
+
+For Python 3.10+ with Git installed, use the repository URL. The library has no runtime dependencies.
+
+```sh
+python -m pip install "git+https://github.com/aarynanand-09/AlgoViz.git"
+```
+
+```python
+from algoviz_traces.graph_algorithms import bfs, dfs, dijkstra
+from algoviz_traces.sorting import quicksort
+
+print(quicksort([7, 2, 5])[-1]["array"])
+```
+
+## Run the full app locally
 
 From the repository root, with Python 3.11 or 3.12 and a virtual environment active, run
 
